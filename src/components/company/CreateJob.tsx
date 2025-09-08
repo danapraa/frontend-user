@@ -12,6 +12,7 @@ import {
   CheckSquare,
   AlertCircle,
   X,
+  Loader2,
 } from "lucide-react";
 import apiBissaKerja from "@/lib/api-bissa-kerja";
 import JobFormSkeleton from "@/skeleton/CreateJobFormSkeleton";
@@ -126,6 +127,7 @@ export default function CreateJobForDisability() {
   const [salaryMinInput, setSalaryMinInput] = useState<string>("");
   const [salaryMaxInput, setSalaryMaxInput] = useState<string>("");
   const [isLoading, setIsLoading] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false); // Add submitting state
 
   // Fetch disability data from API using axios
   const fetchDisabilities = async (): Promise<void> => {
@@ -475,7 +477,14 @@ export default function CreateJobForDisability() {
   const handleSubmit = async (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
 
-    if (validateForm()) {
+    if (!validateForm()) {
+      alert("Mohon lengkapi semua field yang wajib diisi");
+      return;
+    }
+
+    setIsSubmitting(true); // Set loading state
+
+    try {
       const selectedDisabilityLabels = getSelectedDisabilityLabels();
       const submissionData = {
         ...formData,
@@ -492,10 +501,26 @@ export default function CreateJobForDisability() {
         resetForm();
         router.push("/lowongan-pekerjaan");
       } else {
-        alert("Gagal menyimpan lowongan kerja. Silakan coba lagi.");
+        throw new Error("Gagal menyimpan lowongan kerja");
       }
-    } else {
-      alert("Mohon lengkapi semua field yang wajib diisi");
+    } catch (error) {
+      console.error("Error submitting job:", error);
+
+      let errorMessage = "Gagal menyimpan lowongan kerja. Silakan coba lagi.";
+
+      if (axios.isAxiosError(error)) {
+        if (error.response) {
+          errorMessage =
+            error.response.data?.message || "Terjadi kesalahan server";
+        } else if (error.request) {
+          errorMessage =
+            "Tidak dapat terhubung ke server. Periksa koneksi internet Anda.";
+        }
+      }
+
+      alert(errorMessage);
+    } finally {
+      setIsSubmitting(false); // Reset loading state
     }
   };
 
@@ -1052,7 +1077,7 @@ export default function CreateJobForDisability() {
 
                   {/* Help Text */}
                   <p className="text-sm text-gray-500 dark:text-gray-400">
-                    💡 Tips: Tekan <strong>Enter</strong> atau ketik{" "}
+                    Tips: Tekan <strong>Enter</strong> atau ketik{" "}
                     <strong>koma (,)</strong> untuk menambah keahlian. Klik di
                     luar input atau gunakan <strong>Backspace</strong> kosong
                     untuk menghapus skill terakhir.
@@ -1066,18 +1091,29 @@ export default function CreateJobForDisability() {
               <div className="flex flex-col sm:flex-row space-y-3 sm:space-y-0 sm:space-x-4">
                 <button
                   type="button"
-                  className="px-6 py-3 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 font-medium transition-colors"
+                  disabled={isSubmitting}
+                  className="px-6 py-3 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   onClick={resetForm}
                 >
                   Reset Form
                 </button>
                 <button
                   type="button"
+                  disabled={isSubmitting}
                   onClick={handleSubmit}
-                  className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors flex items-center space-x-2"
+                  className="px-6 py-3 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white rounded-lg font-medium transition-colors flex items-center space-x-2 disabled:cursor-not-allowed"
                 >
-                  <CheckSquare className="w-5 h-5" />
-                  <span>Simpan Lowongan</span>
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="w-5 h-5 animate-spin" />
+                      <span>Menyimpan...</span>
+                    </>
+                  ) : (
+                    <>
+                      <CheckSquare className="w-5 h-5" />
+                      <span>Simpan Lowongan</span>
+                    </>
+                  )}
                 </button>
               </div>
             </div>

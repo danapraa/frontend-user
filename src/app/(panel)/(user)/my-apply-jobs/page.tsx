@@ -393,7 +393,7 @@ export default function MyApplyJobPage() {
                 {job.job_type} • {job.experience}
               </span>
             </div>
-            <div className="flex items-center text-sm text-gray-600 dark:text-gray-400">
+            {/* <div className="flex items-center text-sm text-gray-600 dark:text-gray-400">
               <Calendar className="w-4 h-4 mr-2 flex-shrink-0" />
               <span
                 className={`truncate ${
@@ -411,7 +411,7 @@ export default function MyApplyJobPage() {
                   </span>
                 )}
               </span>
-            </div>
+            </div> */}
           </div>
 
           {/* Skills Preview */}

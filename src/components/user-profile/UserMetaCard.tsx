@@ -35,7 +35,6 @@ interface ApiResponse<T = any> {
 
 interface FormData {
   name: string;
-  email: string;
   current_password: string;
   password: string;
   password_confirmation: string;
@@ -123,7 +122,6 @@ export default function UserProfileCard() {
 
   const [formData, setFormData] = useState<FormData>({
     name: "",
-    email: "",
     current_password: "",
     password: "",
     password_confirmation: "",
@@ -195,7 +193,6 @@ export default function UserProfileCard() {
         setFormData((prev) => ({
           ...prev,
           name: userData.name || "",
-          email: userData.email || "",
           current_password: "",
           password: "",
           password_confirmation: "",
@@ -351,13 +348,6 @@ export default function UserProfileCard() {
       newErrors.name = ["Name must be at least 2 characters"];
     }
 
-    // Email validation
-    if (!formData.email.trim()) {
-      newErrors.email = ["Email is required"];
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      newErrors.email = ["Please enter a valid email address"];
-    }
-
     // Password validation (only if changing password)
     if (showPasswordFields && formData.password) {
       if (!formData.current_password) {
@@ -389,7 +379,6 @@ export default function UserProfileCard() {
 
       const updateData: any = {
         name: formData.name.trim(),
-        email: formData.email.trim(),
       };
 
       // Add password fields only if updating password
@@ -472,7 +461,6 @@ export default function UserProfileCard() {
       setFormData((prev) => ({
         ...prev,
         name: user.name,
-        email: user.email,
         current_password: "",
         password: "",
         password_confirmation: "",
@@ -723,22 +711,15 @@ export default function UserProfileCard() {
                   )}
                 </div>
 
-                {/* Email Field */}
+                {/* Email Display (Read-only) */}
                 <div>
-                  <Label htmlFor="email">Alamat Email</Label>
-                  <Input
-                    id="email"
-                    type="email"
-                    value={formData.email}
-                    onChange={(e) => handleInputChange("email", e.target.value)}
-                    placeholder="Enter your email address"
-                    disabled={saveLoading}
-                  />
-                  {errors.email && (
-                    <p className="mt-1 text-sm text-red-600">
-                      {errors.email[0]}
-                    </p>
-                  )}
+                  <Label>Alamat Email</Label>
+                  <div className="mt-1 px-3 py-2 text-sm text-gray-700 bg-gray-50 border border-gray-200 rounded-md dark:bg-gray-800 dark:text-gray-300 dark:border-gray-700">
+                    {user.email}
+                  </div>
+                  <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                    Email tidak dapat diubah
+                  </p>
                 </div>
 
                 {/* Password Section */}
@@ -850,12 +831,7 @@ export default function UserProfileCard() {
               <Button
                 size="sm"
                 onClick={handleSave}
-                disabled={
-                  saveLoading ||
-                  avatarLoading ||
-                  !formData.name.trim() ||
-                  !formData.email.trim()
-                }
+                disabled={saveLoading || avatarLoading || !formData.name.trim()}
               >
                 {saveLoading ? "Menyimpan..." : "Update Data"}
               </Button>
