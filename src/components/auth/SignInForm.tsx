@@ -338,11 +338,32 @@ export default function SignInForm() {
             <div className="mt-5">
               <p className="text-sm font-normal text-center text-gray-700 dark:text-gray-400 sm:text-start">
                 Belum memiliki akun?{" "}
-                <Link
+                {/* <Link
                   href="/register"
                   className="text-brand-500 hover:text-brand-600 dark:text-brand-400"
                 >
                   Daftar
+                </Link> */}
+                <Link
+                  href="/register-user"
+                  className="text-brand-500 hover:text-brand-600 dark:text-brand-400"
+                >
+                  Daftar Sebagai Pengguna Disabilitas
+                </Link>
+              </p>
+              <p className="text-sm font-normal text-center text-gray-700 dark:text-gray-400 sm:text-start">
+                Atau sebagai perusahaan?{" "}
+                {/* <Link
+                  href="/register"
+                  className="text-brand-500 hover:text-brand-600 dark:text-brand-400"
+                >
+                  Daftar
+                </Link> */}
+                <Link
+                  href="/register-company"
+                  className="text-brand-500 hover:text-brand-600 dark:text-brand-400"
+                >
+                  Daftar Sebagai Perusahaan
                 </Link>
               </p>
             </div>
