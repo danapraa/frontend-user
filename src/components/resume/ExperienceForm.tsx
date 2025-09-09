@@ -41,7 +41,13 @@ interface FormErrors {
 
 const STORAGE_KEY = "experience_form_data";
 
-const ExperienceForm = () => {
+const ExperienceForm = ({
+  currentStep,
+  setCurrentStep,
+}: {
+  currentStep: number;
+  setCurrentStep: (step: number) => void;
+}) => {
   const [submitLoading, setSubmitLoading] = useState(false);
   const [errors, setErrors] = useState<FormErrors>({});
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -365,6 +371,7 @@ const ExperienceForm = () => {
       await new Promise((resolve) => setTimeout(resolve, 1000));
 
       setSuccessMessage("Data pengalaman kerja berhasil disimpan");
+      setCurrentStep(currentStep + 1);
     } catch (error: any) {
       console.error("Error saving experience data to localStorage:", error);
       setErrors({

@@ -80,16 +80,56 @@ const StepComponent = () => {
   ];
 
   const stepComponents = [
-    <UserProfileForm key="step-1" />,
-    <LocationForm key="step-2" />,
-    <SummaryForm key="step-3" />,
-    <EducationForm key="step-4" />,
-    <ExperienceForm key="step-5" />,
-    <TrainingForm key="step-6" />,
-    <CertificationForm key="step-7" />,
-    <SkillsForm key="step-8" />,
-    <LanguageSkillsForm key="step-9" />,
-    <AchievementForm key="step-10" />,
+    <UserProfileForm
+      key="step-1"
+      currentStep={currentStep}
+      setCurrentStep={setCurrentStep}
+    />,
+    <LocationForm
+      key="step-2"
+      currentStep={currentStep}
+      setCurrentStep={setCurrentStep}
+    />,
+    <SummaryForm
+      key="step-3"
+      currentStep={currentStep}
+      setCurrentStep={setCurrentStep}
+    />,
+    <EducationForm
+      key="step-4"
+      currentStep={currentStep}
+      setCurrentStep={setCurrentStep}
+    />,
+    <ExperienceForm
+      key="step-5"
+      currentStep={currentStep}
+      setCurrentStep={setCurrentStep}
+    />,
+    <TrainingForm
+      key="step-6"
+      currentStep={currentStep}
+      setCurrentStep={setCurrentStep}
+    />,
+    <CertificationForm
+      key="step-7"
+      currentStep={currentStep}
+      setCurrentStep={setCurrentStep}
+    />,
+    <SkillsForm
+      key="step-8"
+      currentStep={currentStep}
+      setCurrentStep={setCurrentStep}
+    />,
+    <LanguageSkillsForm
+      key="step-9"
+      currentStep={currentStep}
+      setCurrentStep={setCurrentStep}
+    />,
+    <AchievementForm
+      key="step-10"
+      currentStep={currentStep}
+      setCurrentStep={setCurrentStep}
+    />,
   ];
 
   const nextStep = () => {

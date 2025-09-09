@@ -38,7 +38,13 @@ interface FormErrors {
 
 const STORAGE_KEY = "education_form_data";
 
-const EducationForm = () => {
+const EducationForm = ({
+  currentStep,
+  setCurrentStep,
+}: {
+  currentStep: number;
+  setCurrentStep: (step: number) => void;
+}) => {
   const [submitLoading, setSubmitLoading] = useState(false);
   const [errors, setErrors] = useState<FormErrors>({});
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -360,6 +366,7 @@ const EducationForm = () => {
       await new Promise((resolve) => setTimeout(resolve, 1000));
 
       setSuccessMessage("Data pendidikan berhasil disimpan");
+      setCurrentStep(currentStep + 1);
     } catch (error: any) {
       console.error("Error saving education data to localStorage:", error);
       setErrors({

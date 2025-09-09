@@ -42,7 +42,13 @@ interface FormErrors {
 
 const STORAGE_KEY = "user_profile_form_data";
 
-const UserProfileForm = () => {
+const UserProfileForm = ({
+  currentStep,
+  setCurrentStep,
+}: {
+  currentStep: number;
+  setCurrentStep: (step: number) => void;
+}) => {
   const { user } = useUser();
   const [disabilitasOptions, setDisabilitasOptions] = useState<
     DisabilitasOption[]
@@ -261,7 +267,7 @@ const UserProfileForm = () => {
       await new Promise((resolve) => setTimeout(resolve, 1000));
 
       setSuccessMessage("Data berhasil disimpan");
-
+      setCurrentStep(currentStep + 1);
       // Don't reset form after successful save to keep data visible
       // resetForm();
     } catch (error: any) {

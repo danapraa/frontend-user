@@ -24,7 +24,13 @@ interface FormErrors {
 
 const STORAGE_KEY = "language_skills_form_data";
 
-const LanguageSkillsForm = () => {
+const LanguageSkillsForm = ({
+  currentStep,
+  setCurrentStep,
+}: {
+  currentStep: number;
+  setCurrentStep: (step: number) => void;
+}) => {
   const [submitLoading, setSubmitLoading] = useState(false);
   const [errors, setErrors] = useState<FormErrors>({});
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -165,6 +171,7 @@ const LanguageSkillsForm = () => {
       await new Promise((resolve) => setTimeout(resolve, 1000));
 
       setSuccessMessage("Data kemampuan bahasa berhasil disimpan");
+      setCurrentStep(currentStep + 1);
     } catch (error: any) {
       console.error(
         "Error saving language skills data to localStorage:",

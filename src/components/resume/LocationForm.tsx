@@ -45,7 +45,13 @@ interface FormErrors {
 
 const STORAGE_KEY = "location_form_data";
 
-const LocationForm = () => {
+const LocationForm = ({
+  currentStep,
+  setCurrentStep,
+}: {
+  currentStep: number;
+  setCurrentStep: (step: number) => void;
+}) => {
   const [submitLoading, setSubmitLoading] = useState(false);
   const [errors, setErrors] = useState<FormErrors>({});
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -489,6 +495,7 @@ const LocationForm = () => {
       await new Promise((resolve) => setTimeout(resolve, 1000));
 
       setSuccessMessage("Data lokasi berhasil disimpan");
+      setCurrentStep(currentStep + 1);
     } catch (error: any) {
       console.error("Error saving location data to localStorage:", error);
       setErrors({

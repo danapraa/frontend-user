@@ -35,7 +35,13 @@ interface FormErrors {
 
 const STORAGE_KEY = "certification_form_data";
 
-const CertificationForm = () => {
+const CertificationForm = ({
+  currentStep,
+  setCurrentStep,
+}: {
+  currentStep: number;
+  setCurrentStep: (step: number) => void;
+}) => {
   const [submitLoading, setSubmitLoading] = useState(false);
   const [errors, setErrors] = useState<FormErrors>({});
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -340,6 +346,7 @@ const CertificationForm = () => {
       await new Promise((resolve) => setTimeout(resolve, 1000));
 
       setSuccessMessage("Data sertifikasi berhasil disimpan");
+      setCurrentStep(currentStep + 1);
     } catch (error: any) {
       console.error("Error saving certification data to localStorage:", error);
       setErrors({

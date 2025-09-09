@@ -14,7 +14,13 @@ interface FormErrors {
 
 const STORAGE_KEY = "summary_form_data";
 
-const SummaryForm = () => {
+const SummaryForm = ({
+  currentStep,
+  setCurrentStep,
+}: {
+  currentStep: number;
+  setCurrentStep: (step: number) => void;
+}) => {
   const [submitLoading, setSubmitLoading] = useState(false);
   const [errors, setErrors] = useState<FormErrors>({});
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -133,6 +139,7 @@ const SummaryForm = () => {
       await new Promise((resolve) => setTimeout(resolve, 1000));
 
       setSuccessMessage("Data ringkasan pribadi berhasil disimpan");
+      setCurrentStep(currentStep + 1);
     } catch (error: any) {
       console.error("Error saving summary data to localStorage:", error);
       setErrors({

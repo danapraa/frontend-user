@@ -54,7 +54,13 @@ interface ProgressStep {
 
 const STORAGE_KEY = "achievement_form_data";
 
-const AchievementForm = () => {
+const AchievementForm = ({
+  currentStep,
+  setCurrentStep,
+}: {
+  currentStep?: number;
+  setCurrentStep?: (step: number) => void;
+} = {}) => {
   const [submitLoading, setSubmitLoading] = useState(false);
   const [errors, setErrors] = useState<FormErrors>({});
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
