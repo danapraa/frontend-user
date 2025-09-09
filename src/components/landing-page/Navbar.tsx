@@ -246,22 +246,61 @@ export default function Navbar() {
               >
                 Cari Kerja
               </Link>
-              <Link
+              {/* <Link
                 href="/akademik"
                 className={`px-2 lg:px-3 py-2 text-sm font-medium transition-colors ${getTextColor()} ${getHoverTextColor()}`}
               >
                 Akademik
-              </Link>
-              <Link
+              </Link> */}
+              {/* <Link
                 href="/toko"
                 className={`px-2 lg:px-3 py-2 text-sm font-medium transition-colors ${getTextColor()} ${getHoverTextColor()}`}
               >
                 Toko
-              </Link>
+              </Link> */}
             </div>
           </div>
 
           {/* Right Section */}
+          {/* Auth Buttons - Hidden on small mobile */}
+          {!isLogin ? (
+            <div className="hidden sm:flex items-center space-x-2">
+              <Link
+                href="/login"
+                className={`px-3 py-2 text-sm font-medium transition-colors ${getTextColor()} ${getHoverTextColor()}`}
+              >
+                Masuk
+              </Link>
+              {/* <Link
+                  href="/register"
+                  className="bg-brand-500 hover:bg-brand-600 text-white px-3 lg:px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+                >
+                  Daftar
+                </Link> */}
+              <Link
+                href="/register-user"
+                className="bg-brand-500 hover:bg-brand-600 text-white px-3 lg:px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+              >
+                Daftar Sebagai Pengguna
+              </Link>
+              <Link
+                href="/register-company"
+                className="bg-brand-500 hover:bg-brand-600 text-white px-3 lg:px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+              >
+                Daftar Sebagai Perusahaan
+              </Link>
+            </div>
+          ) : (
+            <div className="hidden sm:flex items-center space-x-2">
+              <Link
+                href="/dashboard"
+                className="bg-brand-500 hover:bg-brand-600 text-white px-3 lg:px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+              >
+                Dashboard
+              </Link>
+            </div>
+          )}
+
           <div className="flex items-center space-x-2 sm:space-x-4">
             {/* Dark Mode Toggle - Always visible */}
             <button
@@ -277,34 +316,6 @@ export default function Navbar() {
                 />
               )}
             </button>
-
-            {/* Auth Buttons - Hidden on small mobile */}
-            {!isLogin ? (
-              <div className="hidden sm:flex items-center space-x-2">
-                <Link
-                  href="/login"
-                  className={`px-3 py-2 text-sm font-medium transition-colors ${getTextColor()} ${getHoverTextColor()}`}
-                >
-                  Masuk
-                </Link>
-                <Link
-                  href="/register"
-                  className="bg-brand-500 hover:bg-brand-600 text-white px-3 lg:px-4 py-2 rounded-lg text-sm font-medium transition-colors"
-                >
-                  Daftar
-                </Link>
-              </div>
-            ) : (
-              <div className="hidden sm:flex items-center space-x-2">
-                <Link
-                  href="/dashboard"
-                  className="bg-brand-500 hover:bg-brand-600 text-white px-3 lg:px-4 py-2 rounded-lg text-sm font-medium transition-colors"
-                >
-                  Dashboard
-                </Link>
-              </div>
-            )}
-
             {/* Mobile menu button */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -341,18 +352,18 @@ export default function Navbar() {
             >
               Cari Kerja
             </Link>
-            <Link
+            {/* <Link
               href="/akademik"
               className={`block px-3 py-3 text-base font-medium transition-colors rounded-lg ${getTextColor()} ${getHoverTextColor()}`}
             >
               Akademik
-            </Link>
-            <Link
+            </Link> */}
+            {/* <Link
               href="/toko"
               className={`block px-3 py-3 text-base font-medium transition-colors rounded-lg ${getTextColor()} ${getHoverTextColor()}`}
             >
               Toko
-            </Link>
+            </Link> */}
 
             {!isLogin ? (
               <div
@@ -366,11 +377,23 @@ export default function Navbar() {
                 >
                   Masuk
                 </Link>
-                <Link
+                {/* <Link
                   href="/register"
                   className="block w-full text-left px-3 py-3 text-base font-medium bg-brand-500 hover:bg-brand-600 text-white rounded-lg mt-2 transition-colors"
                 >
                   Daftar
+                </Link> */}
+                <Link
+                  href="/register-user"
+                  className="block w-full text-left px-3 py-3 text-base font-medium bg-brand-500 hover:bg-brand-600 text-white rounded-lg mt-2 transition-colors"
+                >
+                  Daftar Sebagai Pengguna
+                </Link>
+                <Link
+                  href="/register-company"
+                  className="block w-full text-left px-3 py-3 text-base font-medium bg-brand-500 hover:bg-brand-600 text-white rounded-lg mt-2 transition-colors"
+                >
+                  Daftar Sebagai Perusahaan
                 </Link>
               </div>
             ) : (
