@@ -73,8 +73,8 @@ const MAIN_MENU_ITEMS: NavItem[] = [
   },
   {
     icon: <Users size={20} />,
-    name: "TalentPull",
-    path: "/talentpull",
+    name: "Talent Pool",
+    path: "/talent-pool",
     allowedRoles: ["perusahaan"],
   },
   {
