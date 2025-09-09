@@ -264,7 +264,8 @@ export default function SignUpForm() {
             </p>
           </div>
           <div>
-            <div className="grid grid-cols-1 gap-3 sm:gap-5">
+            {/* Label Daftar dengan Google */}
+            {/* <div className="grid grid-cols-1 gap-3 sm:gap-5">
               <button
                 type="button"
                 className="inline-flex items-center justify-center gap-3 py-3 text-sm font-normal text-gray-700 transition-colors bg-gray-100 rounded-lg px-7 hover:bg-gray-200 hover:text-gray-800 dark:bg-white/5 dark:text-white/90 dark:hover:bg-white/10"
@@ -295,8 +296,9 @@ export default function SignUpForm() {
                 </svg>
                 Daftar dengan Google
               </button>
-            </div>
-            <div className="relative py-3 sm:py-5">
+            </div> */}
+            {/* Label Atau */}
+            {/* <div className="relative py-3 sm:py-5">
               <div className="absolute inset-0 flex items-center">
                 <div className="w-full border-t border-gray-200 dark:border-gray-800"></div>
               </div>
@@ -305,7 +307,7 @@ export default function SignUpForm() {
                   Atau
                 </span>
               </div>
-            </div>
+            </div> */}
 
             {/* Success Message */}
             {successMessage && (
