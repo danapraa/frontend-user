@@ -2,13 +2,13 @@
 import Checkbox from "@/components/form/input/Checkbox";
 import Input from "@/components/form/input/InputField";
 import Label from "@/components/form/Label";
-import { ChevronLeftIcon, EyeCloseIcon, EyeIcon } from "@/icons";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Cookies from "js-cookie";
 import React, { ChangeEvent, FormEvent, useState } from "react";
 import { useUser } from "@/context/UserContext";
 import apiBissaKerja from "@/lib/api-bissa-kerja";
+import { EyeCloseIcon, EyeIcon } from "@/icons";
 
 interface FormData {
   email: string;
@@ -272,12 +272,7 @@ export default function SignInForm() {
                       onClick={() => setShowPassword(!showPassword)}
                       className="absolute z-30 -translate-y-1/2 cursor-pointer right-4 top-1/2"
                     >
-                      {showPassword ? (
-                        <EyeIcon className="fill-gray-500 dark:fill-gray-400" />
-                      ) : (
-                        ""
-                        // <EyeCloseIcon className="fill-gray-500 dark:fill-gray-400" />
-                      )}
+                      {showPassword ? <EyeIcon /> : <EyeCloseIcon />}
                     </span>
                   </div>
                   {errors.password && (

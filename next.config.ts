@@ -37,15 +37,14 @@ const nextConfig: NextConfig = {
 
   webpack: (config) => {
     config.resolve.alias["@"] = path.resolve(__dirname, "src");
+    
+    config.module.rules.push({
+      test: /\.svg$/,
+      use: ["@svgr/webpack"],
+    });
+    
     return config;
   },
-  //   webpack(config) {
-  //     config.module.rules.push({
-  //       test: /\.svg$/,
-  //       use: ["@svgr/webpack"],
-  //     });
-  //     return config;
-  //   },
 };
 
 export default nextConfig;
