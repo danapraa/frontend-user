@@ -171,7 +171,7 @@ interface CompanyData {
   nilai_nilai?: string[];
   sertifikat?: string[];
   nib?: string;
-  status_verifikasi?: string;
+  status_verifikasi: string;
   province?: Province;
   regency?: Regency;
   // Social Media
@@ -302,6 +302,34 @@ export default function ProfilePerusahaan() {
 
   const getDisplayName = () => {
     return companyData?.nama_perusahaan || userData?.name || "Nama Perusahaan";
+  };
+
+  // Utility functions
+  const getStatusBadge = (status: string): string => {
+    const baseClasses = "px-2 py-1 rounded-full text-xs font-medium";
+    switch (status) {
+      case "terverifikasi":
+        return `${baseClasses} bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200`;
+      case "belum":
+        return `${baseClasses} bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200`;
+      case "proses":
+        return `${baseClasses} bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200`;
+      default:
+        return `${baseClasses} bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200`;
+    }
+  };
+
+  const getStatusLabel = (status: string): string => {
+    switch (status) {
+      case "terverifikasi":
+        return "Terverifikasi";
+      case "belum":
+        return "Tidak Aktif";
+      case "proses":
+        return "Belum Verifikasi";
+      default:
+        return "Tidak Diketahui";
+    }
   };
 
   const formatLocation = () => {
@@ -508,8 +536,17 @@ export default function ProfilePerusahaan() {
                         <Building size={48} className="text-white/60" />
                       </div>
                     )}
-                    <div className="absolute -bottom-2 -right-2 bg-green-500 w-8 h-8 rounded-full flex items-center justify-center">
+                    {/* <div className="absolute -bottom-2 -right-2 bg-green-500 w-8 h-8 rounded-full flex items-center justify-center">
                       <CheckCircle size={16} className="text-white" />
+                    </div> */}
+                    <div className="absolute -bottom-2 -right-4 bg-green-500 rounded-full flex items-center justify-center">
+                      <span
+                        className={getStatusBadge(
+                          companyData?.status_verifikasi
+                        )}
+                      >
+                        {getStatusLabel(companyData?.status_verifikasi)}
+                      </span>
                     </div>
                   </div>
                 </div>

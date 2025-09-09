@@ -23,6 +23,7 @@ import {
 import apiBissaKerja from "@/lib/api-bissa-kerja";
 import api from "@/lib/axios";
 import { FormLoadingSkeleton } from "@/skeleton/CompanyFormSkeleton";
+import { profile } from "console";
 
 interface Province {
   id: string;
@@ -98,6 +99,7 @@ interface FormData {
   misi: string;
   nilai_nilai: string[];
   sertifikat: string[];
+  status_verifikasi: string;
   bukti_wajib_lapor: string | null;
   nib: string;
   // Social Media Fields
@@ -128,6 +130,7 @@ export default function FormLengkapiDataPerusahaan() {
     misi: "",
     nilai_nilai: [""],
     sertifikat: [""],
+    status_verifikasi: "belum",
     bukti_wajib_lapor: null,
     nib: "",
     // Social Media Fields
@@ -957,7 +960,7 @@ export default function FormLengkapiDataPerusahaan() {
                 {/* Phone */}
                 <div>
                   <label className="block text-sm font-medium text-gray-900 dark:text-white mb-2">
-                    Telepon
+                    Telepon <span className="text-red-500">*</span>
                   </label>
                   <div className="relative">
                     <Phone
@@ -965,6 +968,7 @@ export default function FormLengkapiDataPerusahaan() {
                       className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"
                     />
                     <input
+                      required
                       type="tel"
                       value={formData.no_telp}
                       onChange={(e) =>

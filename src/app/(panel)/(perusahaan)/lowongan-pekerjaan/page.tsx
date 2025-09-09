@@ -282,6 +282,58 @@ const IncompleteProfileWarning = ({ onRefresh }: { onRefresh: () => void }) => (
   </div>
 );
 
+// Unverified Profile Warning Component
+const UnverifiedProfileWarning = ({ onRefresh }: { onRefresh: () => void }) => (
+  <div className="flex flex-col items-center justify-center py-16 px-4">
+    <div className="text-center max-w-2xl">
+      <div className="mx-auto mb-6 w-20 h-20 bg-amber-100 dark:bg-amber-900/30 rounded-full flex items-center justify-center">
+        <AlertTriangle className="w-10 h-10 text-amber-600 dark:text-amber-400" />
+      </div>
+
+      <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
+        Akun Perusahaan Belum Terverifikasi
+      </h3>
+
+      <p className="text-gray-600 dark:text-gray-400 mb-6 text-sm leading-relaxed">
+        Untuk dapat membuat dan mengelola lowongan pekerjaan, Akun Perusahaan Anda perlu
+        diverifikasi oleh admin terlebih dahulu. Pastikan profil perusahaan Anda lengkap dan benar untuk
+        mempermudah admin memverifikasi perusahaan Anda dengan lebih baik.
+      </p>
+
+      {/* <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg p-4 mb-6">
+        <h4 className="text-sm font-medium text-amber-800 dark:text-amber-200 mb-2">
+          Informasi yang Diperlukan:
+        </h4>
+        <ul className="text-xs text-amber-700 dark:text-amber-300 space-y-1 text-left">
+          <li>• Nama perusahaan dan industri</li>
+          <li>• Deskripsi, visi, dan misi perusahaan</li>
+          <li>• Alamat lengkap dan informasi kontak</li>
+          <li>• Dokumen legalitas (NIB, Wajib Lapor)</li>
+          <li>• Logo dan informasi tambahan</li>
+        </ul>
+      </div> */}
+
+      {/* <div className="flex flex-col sm:flex-row gap-3 justify-center">
+        <Link
+          href="/profile-perusahaan/form"
+          className="inline-flex items-center px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+        >
+          <Building className="w-4 h-4 mr-2" />
+          Lengkapi Profil Perusahaan
+        </Link>
+
+        <button
+          onClick={onRefresh}
+          className="inline-flex items-center px-4 py-2 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2"
+        >
+          <RefreshCw className="w-4 h-4 mr-2" />
+          Periksa Ulang
+        </button>
+      </div> */}
+    </div>
+  </div>
+);
+
 export default function LowonganPekerjaanPage() {
   const router = useRouter();
   const [jobs, setJobs] = useState<JobVacancy[]>([]);
@@ -535,6 +587,23 @@ export default function LowonganPekerjaanPage() {
             desc="Profil perusahaan perlu dilengkapi"
           >
             <IncompleteProfileWarning onRefresh={handleRetry} />
+          </ComponentCard>
+        </div>
+      </div>
+    );
+  }
+
+  // Show unverified profile
+  if (!profileLoading && companyProfile?.status_verifikasi !== 'terverifikasi') {
+    return (
+      <div>
+        <PageBreadcrumb pageTitle="Lowongan Pekerjaan" />
+        <div className="space-y-6">
+          <ComponentCard
+            title="Profil Perusahaan Belum Terverifikasi"
+            desc="Profil perusahaan perlu diverifikasi oleh admin"
+          >
+            <UnverifiedProfileWarning onRefresh={handleRetry} />
           </ComponentCard>
         </div>
       </div>
