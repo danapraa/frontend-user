@@ -335,11 +335,11 @@ const ExperienceForm = () => {
     setErrors({});
 
     // Validate form
-    const validationErrors = validateForm();
-    if (Object.keys(validationErrors).length > 0) {
-      setErrors(validationErrors);
-      return;
-    }
+    // const validationErrors = validateForm();
+    // if (Object.keys(validationErrors).length > 0) {
+    //   setErrors(validationErrors);
+    //   return;
+    // }
 
     setSubmitLoading(true);
 
@@ -427,7 +427,7 @@ const ExperienceForm = () => {
           <div className="mb-8">
             <header>
               <h1 className="text-gray-900 dark:text-white text-2xl mb-4">
-                Pengalaman Kerja
+                Pengalaman Kerja (Opsional)
               </h1>
             </header>
 
@@ -437,7 +437,7 @@ const ExperienceForm = () => {
               <div className="space-y-2">
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-200">
                   <Briefcase className="inline w-4 h-4 mr-2" />
-                  Nama Pekerjaan <span className="text-red-500">*</span>
+                  Nama Pekerjaan
                 </label>
                 <input
                   type="text"
@@ -461,7 +461,7 @@ const ExperienceForm = () => {
               <div className="space-y-2">
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-200">
                   <Building className="inline w-4 h-4 mr-2" />
-                  Nama Perusahaan <span className="text-red-500">*</span>
+                  Nama Perusahaan
                 </label>
                 <input
                   type="text"
@@ -487,7 +487,7 @@ const ExperienceForm = () => {
               <div className="space-y-2">
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-200">
                   <Users className="inline w-4 h-4 mr-2" />
-                  Tipe Pekerjaan <span className="text-red-500">*</span>
+                  Tipe Pekerjaan
                 </label>
                 <select
                   name="tipe_pekerjaan"
@@ -517,7 +517,7 @@ const ExperienceForm = () => {
               <div className="space-y-2">
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-200">
                   <MapPin className="inline w-4 h-4 mr-2" />
-                  Lokasi <span className="text-red-500">*</span>
+                  Lokasi
                 </label>
                 <input
                   type="text"
@@ -541,7 +541,7 @@ const ExperienceForm = () => {
               <div className="space-y-2">
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-200">
                   <Calendar className="inline w-4 h-4 mr-2" />
-                  Tanggal Mulai <span className="text-red-500">*</span>
+                  Tanggal Mulai
                 </label>
                 <input
                   type="date"
@@ -590,7 +590,7 @@ const ExperienceForm = () => {
               <div className="space-y-2 lg:col-span-2">
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-200">
                   <CheckCircle className="inline w-4 h-4 mr-2" />
-                  Status Pekerjaan <span className="text-red-500">*</span>
+                  Status Pekerjaan
                 </label>
                 <select
                   name="status"
@@ -657,7 +657,7 @@ const ExperienceForm = () => {
             <div className="space-y-2 mt-6">
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-200">
                 <FileText className="inline w-4 h-4 mr-2" />
-                Deskripsi Pekerjaan <span className="text-red-500">*</span>
+                Deskripsi Pekerjaan
               </label>
               <textarea
                 name="deskripsi"

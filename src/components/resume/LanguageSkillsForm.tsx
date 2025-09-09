@@ -143,11 +143,11 @@ const LanguageSkillsForm = () => {
     setErrors({});
 
     // Validate form
-    const validationErrors = validateForm();
-    if (Object.keys(validationErrors).length > 0) {
-      setErrors(validationErrors);
-      return;
-    }
+    // const validationErrors = validateForm();
+    // if (Object.keys(validationErrors).length > 0) {
+    //   setErrors(validationErrors);
+    //   return;
+    // }
 
     setSubmitLoading(true);
 
@@ -213,7 +213,7 @@ const LanguageSkillsForm = () => {
           <div className="mb-8">
             <header>
               <h1 className="text-gray-900 dark:text-white text-2xl mb-4">
-                Kemampuan Bahasa
+                Kemampuan Bahasa (Opsional)
               </h1>
             </header>
 
@@ -223,7 +223,7 @@ const LanguageSkillsForm = () => {
               <div className="space-y-2">
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-200">
                   <BookOpen className="inline w-4 h-4 mr-2" />
-                  Nama Bahasa <span className="text-red-500">*</span>
+                  Nama Bahasa
                 </label>
                 <input
                   type="text"
@@ -247,7 +247,7 @@ const LanguageSkillsForm = () => {
               <div className="space-y-2">
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-200">
                   <GraduationCap className="inline w-4 h-4 mr-2" />
-                  Tingkat Penguasaan <span className="text-red-500">*</span>
+                  Tingkat Penguasaan
                 </label>
                 <select
                   name="tingkat"

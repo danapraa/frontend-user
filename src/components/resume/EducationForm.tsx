@@ -331,11 +331,11 @@ const EducationForm = () => {
     setErrors({});
 
     // Validate form
-    const validationErrors = validateForm();
-    if (Object.keys(validationErrors).length > 0) {
-      setErrors(validationErrors);
-      return;
-    }
+    // const validationErrors = validateForm();
+    // if (Object.keys(validationErrors).length > 0) {
+    //   setErrors(validationErrors);
+    //   return;
+    // }
 
     setSubmitLoading(true);
 
@@ -421,7 +421,7 @@ const EducationForm = () => {
           <div className="mb-8">
             <header>
               <h1 className="text-gray-900 dark:text-white text-2xl mb-4">
-                Data Pendidikan
+                Data Pendidikan Terakhir (Opsional)
               </h1>
             </header>
 
@@ -431,7 +431,7 @@ const EducationForm = () => {
               <div className="space-y-2">
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-200">
                   <GraduationCap className="inline w-4 h-4 mr-2" />
-                  Tingkat Pendidikan <span className="text-red-500">*</span>
+                  Tingkat Pendidikan
                 </label>
                 <select
                   name="tingkat"
@@ -459,7 +459,7 @@ const EducationForm = () => {
               <div className="space-y-2">
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-200">
                   <BookOpen className="inline w-4 h-4 mr-2" />
-                  Bidang Studi <span className="text-red-500">*</span>
+                  Bidang Studi
                 </label>
                 <input
                   type="text"
@@ -483,7 +483,7 @@ const EducationForm = () => {
               <div className="space-y-2">
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-200">
                   <Hash className="inline w-4 h-4 mr-2" />
-                  Nilai <span className="text-red-500">*</span>
+                  Nilai
                 </label>
                 <input
                   type="number"
@@ -510,7 +510,7 @@ const EducationForm = () => {
               <div className="space-y-2">
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-200">
                   <MapPin className="inline w-4 h-4 mr-2" />
-                  Lokasi <span className="text-red-500">*</span>
+                  Lokasi
                 </label>
                 <input
                   type="text"
@@ -534,7 +534,7 @@ const EducationForm = () => {
               <div className="space-y-2">
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-200">
                   <Calendar className="inline w-4 h-4 mr-2" />
-                  Tanggal Mulai <span className="text-red-500">*</span>
+                  Tanggal Mulai
                 </label>
                 <input
                   type="date"
@@ -557,7 +557,7 @@ const EducationForm = () => {
               <div className="space-y-2">
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-200">
                   <Calendar className="inline w-4 h-4 mr-2" />
-                  Tanggal Akhir <span className="text-red-500">*</span>
+                  Tanggal Akhir
                 </label>
                 <input
                   type="date"
@@ -581,7 +581,7 @@ const EducationForm = () => {
             <div className="space-y-2 mt-6">
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-200">
                 <Upload className="inline w-4 h-4 mr-2" />
-                Upload Ijazah <span className="text-red-500">*</span>
+                Upload Ijazah
               </label>
               <div className="relative">
                 <input
@@ -615,7 +615,7 @@ const EducationForm = () => {
             <div className="space-y-2 mt-6">
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-200">
                 <FileText className="inline w-4 h-4 mr-2" />
-                Deskripsi <span className="text-red-500">*</span>
+                Deskripsi
               </label>
               <textarea
                 name="deskripsi"

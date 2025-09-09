@@ -191,12 +191,12 @@ const SkillsForm = () => {
     setErrors({});
 
     // Validate form
-    if (skillsToSubmit.length === 0) {
-      setErrors({
-        nama_keterampilan: "Minimal satu keterampilan harus ditambahkan",
-      });
-      return;
-    }
+    // if (skillsToSubmit.length === 0) {
+    //   setErrors({
+    //     nama_keterampilan: "Minimal satu keterampilan harus ditambahkan",
+    //   });
+    //   return;
+    // }
 
     setSubmitLoading(true);
 
@@ -256,7 +256,7 @@ const SkillsForm = () => {
           <div className="mb-8">
             <header>
               <h1 className="text-gray-900 dark:text-white text-2xl mb-4">
-                Keterampilan
+                Keterampilan (Opsional)
               </h1>
             </header>
 
@@ -264,7 +264,7 @@ const SkillsForm = () => {
             <div className="space-y-2">
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-200">
                 <Award className="inline w-4 h-4 mr-2" />
-                Tambah Keterampilan <span className="text-red-500">*</span>
+                Tambah Keterampilan
               </label>
               <div className="flex gap-2">
                 <input
@@ -357,9 +357,7 @@ const SkillsForm = () => {
             <button
               type="button"
               onClick={handleSubmit}
-              disabled={
-                submitLoading || formData.nama_keterampilan.length === 0
-              }
+              disabled={submitLoading}
               className="bg-brand-500 hover:bg-brand-600 disabled:bg-brand-500 text-white font-medium py-3 px-8 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500/20 disabled:cursor-not-allowed flex items-center gap-2"
             >
               {submitLoading ? (

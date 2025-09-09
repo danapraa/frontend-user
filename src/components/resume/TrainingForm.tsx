@@ -296,11 +296,11 @@ const TrainingForm = () => {
     setErrors({});
 
     // Validate form
-    const validationErrors = validateForm();
-    if (Object.keys(validationErrors).length > 0) {
-      setErrors(validationErrors);
-      return;
-    }
+    // const validationErrors = validateForm();
+    // if (Object.keys(validationErrors).length > 0) {
+    //   setErrors(validationErrors);
+    //   return;
+    // }
 
     setSubmitLoading(true);
 
@@ -382,7 +382,7 @@ const TrainingForm = () => {
           <div className="mb-8">
             <header>
               <h1 className="text-gray-900 dark:text-white text-2xl mb-4">
-                Data Pelatihan
+                Data Pelatihan (Opsional)
               </h1>
             </header>
 
@@ -392,7 +392,7 @@ const TrainingForm = () => {
               <div className="space-y-2">
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-200">
                   <Award className="inline w-4 h-4 mr-2" />
-                  Nama Pelatihan <span className="text-red-500">*</span>
+                  Nama Pelatihan
                 </label>
                 <input
                   type="text"
@@ -416,7 +416,7 @@ const TrainingForm = () => {
               <div className="space-y-2">
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-200">
                   <Building className="inline w-4 h-4 mr-2" />
-                  Penyelenggara <span className="text-red-500">*</span>
+                  Penyelenggara
                 </label>
                 <input
                   type="text"
@@ -440,7 +440,7 @@ const TrainingForm = () => {
               <div className="space-y-2">
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-200">
                   <Calendar className="inline w-4 h-4 mr-2" />
-                  Tanggal Mulai <span className="text-red-500">*</span>
+                  Tanggal Mulai
                 </label>
                 <input
                   type="date"
@@ -463,7 +463,7 @@ const TrainingForm = () => {
               <div className="space-y-2">
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-200">
                   <Calendar className="inline w-4 h-4 mr-2" />
-                  Tanggal Akhir <span className="text-red-500">*</span>
+                  Tanggal Akhir
                 </label>
                 <input
                   type="date"
@@ -488,7 +488,7 @@ const TrainingForm = () => {
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-200">
                 <Upload className="inline w-4 h-4 mr-2" />
                 Upload Sertifikat Pelatihan{" "}
-                <span className="text-red-500">*</span>
+              
               </label>
               <div className="relative">
                 <input
@@ -526,7 +526,7 @@ const TrainingForm = () => {
             <div className="space-y-2 mt-6">
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-200">
                 <FileText className="inline w-4 h-4 mr-2" />
-                Deskripsi Pelatihan <span className="text-red-500">*</span>
+                Deskripsi Pelatihan
               </label>
               <textarea
                 name="deskripsi"
