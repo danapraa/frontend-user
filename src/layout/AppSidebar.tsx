@@ -21,6 +21,7 @@ import {
   ClipboardList,
   Send,
   FileCheck,
+  Mail,
   Users, // Icon untuk TalentPull
 } from "lucide-react";
 import AppSidebarSkeleton from "@/skeleton/AppSidebarSkeleton";
@@ -93,6 +94,12 @@ const MAIN_MENU_ITEMS: NavItem[] = [
     icon: <Send size={20} />,
     name: "Lamaran Saya",
     path: "/my-apply-jobs",
+    allowedRoles: ["user"],
+  },
+  {
+    icon: <Mail size={20} />,
+    name: "Undangan Kerja",
+    path: "/job-invitation",
     allowedRoles: ["user"],
   },
   // {

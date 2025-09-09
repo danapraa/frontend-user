@@ -32,329 +32,185 @@ import {
 } from "lucide-react";
 import PageBreadcrumb from "@/components/common/PageBreadCrumb";
 import Link from "next/link";
+import apiBissaKerja from "@/lib/api-bissa-kerja";
+import TalentProfileModal from "../TalentProfileModal";
 
-// Type definitions
-interface TalentUser {
+// Type definitions - Updated to match API response
+interface Lokasi {
   id: number;
-  name: string;
-  email: string;
-  phone?: string;
-  avatar: string;
-  location: string;
-  created_at: string;
-  updated_at: string;
+  kode_pos_ktp: string;
+  alamat_lengkap_ktp: string;
+  province_ktp_id: string;
+  regencie_ktp_id: string;
+  district_ktp_id: string;
+  village_ktp_id: string;
+  kode_pos_domisili: string;
+  alamat_lengkap_domisili: string;
+  province_domisili_id: string;
+  regencie_domisili_id: string;
+  district_domisili_id: string;
+  village_domisili_id: string;
+  user_profile_id: number;
+  province_domisili: {
+    id: string;
+    name: string;
+  };
+  regency_domisili: {
+    id: string;
+    name: string;
+  };
 }
 
-interface DisabilitasProfile {
+interface Disabilitas {
   id: number;
   kategori_disabilitas: string;
   tingkat_disabilitas: string;
-  deskripsi?: string;
+  created_at: string;
+  updated_at: string;
 }
 
-interface TalentProfile {
+interface Keterampilan {
   id: number;
+  nama_keterampilan: string[];
+  resume_id: number;
+  created_at: string;
+  updated_at: string;
+}
+
+interface Resume {
+  id: number;
+  user_profile_id: number;
+  ringkasan_pribadi: string;
+  created_at: string;
+  updated_at: string;
+  keterampilan: Keterampilan[];
+}
+
+interface User {
+  id: number;
+  name: string;
+  email: string;
+  avatar: string;
+}
+
+interface UserProfile {
+  id: number;
+  nik: string;
+  tanggal_lahir: string;
+  jenis_kelamin: string;
+  no_telp: string;
+  latar_belakang: string;
+  status_kawin: number;
   user_id: number;
-  skills: string[];
-  experience_years: number;
+  disabilitas_id: number;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+  disabilitas: Disabilitas;
+  lokasi: Lokasi;
+  resume: Resume;
+  user: User;
+}
+
+interface PostLowongan {
+  id: number;
+  job_title: string;
+  job_type: string;
+  description: string;
+  responsibilities: string;
+  requirements: string;
   education: string;
-  portfolio_url?: string;
-  cv_url?: string;
-  summary?: string;
-  availability: "available" | "not_available";
-  expected_salary?: string;
-  disabilitas: DisabilitasProfile[];
-  user: TalentUser;
+  experience: string;
+  salary_range: string;
+  benefits: string;
+  location: string;
+  application_deadline: string;
+  accessibility_features: string;
+  work_accommodations: string;
+  skills: string[];
+  is_active: number;
+  perusahaan_profile_id: number;
   created_at: string;
   updated_at: string;
 }
 
-interface Invitation {
+interface PerusahaanProfile {
   id: number;
-  talent_profile_id: number;
-  company_id: number;
-  position_title: string;
-  job_description: string;
-  salary_offer?: string;
-  status:
-    | "menunggu"
-    | "diterima"
-    | "ditolak"
-    | "wawancara"
-    | "hired"
-    | "cancelled";
-  message?: string;
-  interview_date?: string;
-  interview_notes?: string;
-  sent_at: string;
-  responded_at?: string;
-  interview_scheduled_at?: string;
-  hired_at?: string;
-  cancelled_at?: string;
-  talent_profile: TalentProfile;
+  logo: string;
+  nama_perusahaan: string;
+  industri: string;
+  tahun_berdiri: string;
+  jumlah_karyawan: string;
+  province_id: string;
+  regencie_id: string;
+  deskripsi: string;
+  no_telp: string;
+  link_website: string;
+  alamat_lengkap: string;
+  visi: string;
+  misi: string;
+  nilai_nilai: string;
+  sertifikat: string;
+  bukti_wajib_lapor: string;
+  nib: string;
+  linkedin: string;
+  instagram: string;
+  facebook: string;
+  twitter: string;
+  youtube: string;
+  tiktok: string;
+  status_verifikasi: string;
+  user_id: number;
   created_at: string;
   updated_at: string;
+}
+
+interface ApplicationData {
+  id: number;
+  user_profile_id: number;
+  perusahaan_profile_id: number;
+  status:
+    | "Menunggu"
+    | "Diterima"
+    | "Ditolak"
+    | "Wawancara"
+    | "Dipekerjakan"
+    | "Dibatalkan";
+  post_lowongan_id: number;
+  salary_min: number;
+  salary_max: number;
+  created_at: string;
+  updated_at: string;
+  user_profile: UserProfile;
+  post_lowongan: PostLowongan;
+  perusahaan_profile: PerusahaanProfile;
+}
+
+interface ApiResponse {
+  status: boolean;
+  data: ApplicationData[];
 }
 
 type StatusFilter =
   | "all"
-  | "menunggu"
-  | "diterima"
-  | "ditolak"
-  | "wawancara"
-  | "hired"
-  | "cancelled";
-
-// Dummy data
-const dummyInvitations: Invitation[] = [
-  {
-    id: 1,
-    talent_profile_id: 1,
-    company_id: 1,
-    position_title: "Frontend Developer",
-    job_description:
-      "Mengembangkan antarmuka pengguna menggunakan React.js dan TypeScript. Bertanggung jawab untuk membuat komponen yang responsif dan user-friendly.",
-    salary_offer: "Rp 12,000,000 - 15,000,000",
-    status: "menunggu",
-    sent_at: "2025-01-05T10:30:00Z",
-    created_at: "2025-01-05T10:30:00Z",
-    updated_at: "2025-01-05T10:30:00Z",
-    talent_profile: {
-      id: 1,
-      user_id: 1,
-      skills: ["React.js", "TypeScript", "JavaScript", "CSS", "HTML"],
-      experience_years: 3,
-      education: "S1 Teknik Informatika",
-      availability: "available",
-      expected_salary: "Rp 10,000,000 - 14,000,000",
-      disabilitas: [],
-      user: {
-        id: 1,
-        name: "Ahmad Rizki",
-        email: "ahmad.rizki@email.com",
-        phone: "+62 812-3456-7890",
-        avatar: "",
-        location: "Jakarta, Indonesia",
-        created_at: "2024-12-01T00:00:00Z",
-        updated_at: "2025-01-05T10:30:00Z",
-      },
-      created_at: "2024-12-01T00:00:00Z",
-      updated_at: "2025-01-05T10:30:00Z",
-    },
-  },
-  {
-    id: 2,
-    talent_profile_id: 2,
-    company_id: 1,
-    position_title: "UI/UX Designer",
-    job_description:
-      "Merancang pengalaman pengguna yang intuitif dan menarik. Membuat wireframe, prototype, dan design system untuk produk digital.",
-    salary_offer: "Rp 8,000,000 - 12,000,000",
-    status: "diterima",
-    sent_at: "2025-01-03T14:20:00Z",
-    responded_at: "2025-01-04T09:15:00Z",
-    created_at: "2025-01-03T14:20:00Z",
-    updated_at: "2025-01-04T09:15:00Z",
-    talent_profile: {
-      id: 2,
-      user_id: 2,
-      skills: ["Figma", "Adobe XD", "Sketch", "User Research", "Prototyping"],
-      experience_years: 2,
-      education: "S1 Desain Komunikasi Visual",
-      availability: "available",
-      expected_salary: "Rp 7,000,000 - 11,000,000",
-      disabilitas: [
-        {
-          id: 1,
-          kategori_disabilitas: "Disabilitas Fisik",
-          tingkat_disabilitas: "Ringan",
-          deskripsi: "Gangguan pendengaran ringan",
-        },
-      ],
-      user: {
-        id: 2,
-        name: "Sari Dewi",
-        email: "sari.dewi@email.com",
-        phone: "+62 813-9876-5432",
-        avatar: "",
-        location: "Bandung, Indonesia",
-        created_at: "2024-11-15T00:00:00Z",
-        updated_at: "2025-01-04T09:15:00Z",
-      },
-      created_at: "2024-11-15T00:00:00Z",
-      updated_at: "2025-01-04T09:15:00Z",
-    },
-  },
-  {
-    id: 3,
-    talent_profile_id: 3,
-    company_id: 1,
-    position_title: "Backend Developer",
-    job_description:
-      "Mengembangkan dan memelihara server-side logic menggunakan Node.js dan Express. Mengelola database dan API untuk mendukung aplikasi web.",
-    salary_offer: "Rp 14,000,000 - 18,000,000",
-    status: "wawancara",
-    sent_at: "2025-01-01T16:45:00Z",
-    responded_at: "2025-01-02T11:30:00Z",
-    interview_scheduled_at: "2025-01-06T13:00:00Z",
-    created_at: "2025-01-01T16:45:00Z",
-    updated_at: "2025-01-05T13:00:00Z",
-    talent_profile: {
-      id: 3,
-      user_id: 3,
-      skills: ["Node.js", "Express.js", "MongoDB", "PostgreSQL", "Docker"],
-      experience_years: 4,
-      education: "S1 Sistem Informasi",
-      availability: "not_available",
-      expected_salary: "Rp 13,000,000 - 17,000,000",
-      disabilitas: [],
-      user: {
-        id: 3,
-        name: "Budi Santoso",
-        email: "budi.santoso@email.com",
-        phone: "+62 814-5555-1234",
-        avatar: "",
-        location: "Surabaya, Indonesia",
-        created_at: "2024-10-20T00:00:00Z",
-        updated_at: "2025-01-05T13:00:00Z",
-      },
-      created_at: "2024-10-20T00:00:00Z",
-      updated_at: "2025-01-05T13:00:00Z",
-    },
-  },
-  {
-    id: 4,
-    talent_profile_id: 4,
-    company_id: 1,
-    position_title: "Data Analyst",
-    job_description:
-      "Menganalisis data bisnis untuk memberikan insights yang actionable. Membuat dashboard dan laporan menggunakan tools seperti Python dan Tableau.",
-    salary_offer: "Rp 10,000,000 - 14,000,000",
-    status: "hired",
-    sent_at: "2024-12-28T08:00:00Z",
-    responded_at: "2024-12-29T10:20:00Z",
-    interview_scheduled_at: "2025-01-02T14:30:00Z",
-    hired_at: "2025-01-04T16:00:00Z",
-    created_at: "2024-12-28T08:00:00Z",
-    updated_at: "2025-01-04T16:00:00Z",
-    talent_profile: {
-      id: 4,
-      user_id: 4,
-      skills: ["Python", "SQL", "Tableau", "Excel", "Power BI"],
-      experience_years: 3,
-      education: "S1 Matematika",
-      availability: "not_available",
-      expected_salary: "Rp 9,000,000 - 13,000,000",
-      disabilitas: [
-        {
-          id: 2,
-          kategori_disabilitas: "Disabilitas Netra",
-          tingkat_disabilitas: "Sedang",
-          deskripsi: "Low vision",
-        },
-      ],
-      user: {
-        id: 4,
-        name: "Maya Kusuma",
-        email: "maya.kusuma@email.com",
-        phone: "+62 815-7777-8888",
-        avatar: "",
-        location: "Yogyakarta, Indonesia",
-        created_at: "2024-09-10T00:00:00Z",
-        updated_at: "2025-01-04T16:00:00Z",
-      },
-      created_at: "2024-09-10T00:00:00Z",
-      updated_at: "2025-01-04T16:00:00Z",
-    },
-  },
-  {
-    id: 5,
-    talent_profile_id: 5,
-    company_id: 1,
-    position_title: "Mobile Developer",
-    job_description:
-      "Mengembangkan aplikasi mobile cross-platform menggunakan Flutter. Bertanggung jawab untuk performance optimization dan user experience.",
-    salary_offer: "Rp 13,000,000 - 16,000,000",
-    status: "ditolak",
-    sent_at: "2024-12-30T11:15:00Z",
-    responded_at: "2025-01-02T08:45:00Z",
-    created_at: "2024-12-30T11:15:00Z",
-    updated_at: "2025-01-02T08:45:00Z",
-    talent_profile: {
-      id: 5,
-      user_id: 5,
-      skills: ["Flutter", "Dart", "Firebase", "REST API", "Git"],
-      experience_years: 2,
-      education: "S1 Teknik Komputer",
-      availability: "available",
-      expected_salary: "Rp 11,000,000 - 15,000,000",
-      disabilitas: [],
-      user: {
-        id: 5,
-        name: "Eko Pratama",
-        email: "eko.pratama@email.com",
-        phone: "+62 816-9999-0000",
-        avatar: "",
-        location: "Medan, Indonesia",
-        created_at: "2024-11-05T00:00:00Z",
-        updated_at: "2025-01-02T08:45:00Z",
-      },
-      created_at: "2024-11-05T00:00:00Z",
-      updated_at: "2025-01-02T08:45:00Z",
-    },
-  },
-  {
-    id: 6,
-    talent_profile_id: 6,
-    company_id: 1,
-    position_title: "DevOps Engineer",
-    job_description:
-      "Mengelola infrastruktur cloud dan CI/CD pipeline. Mengoptimalkan deployment process dan monitoring sistem.",
-    salary_offer: "Rp 16,000,000 - 20,000,000",
-    status: "cancelled",
-    sent_at: "2024-12-25T15:30:00Z",
-    cancelled_at: "2025-01-03T12:00:00Z",
-    created_at: "2024-12-25T15:30:00Z",
-    updated_at: "2025-01-03T12:00:00Z",
-    talent_profile: {
-      id: 6,
-      user_id: 6,
-      skills: ["AWS", "Docker", "Kubernetes", "Jenkins", "Terraform"],
-      experience_years: 5,
-      education: "S1 Teknik Elektro",
-      availability: "not_available",
-      expected_salary: "Rp 15,000,000 - 19,000,000",
-      disabilitas: [
-        {
-          id: 2,
-          kategori_disabilitas: "Disabilitas Netra",
-          tingkat_disabilitas: "Sedang",
-          deskripsi: "Low vision",
-        },
-      ],
-      user: {
-        id: 6,
-        name: "Rini Handayani",
-        email: "rini.handayani@email.com",
-        phone: "+62 817-1111-2222",
-        avatar: "",
-        location: "Jakarta, Indonesia",
-        created_at: "2024-08-15T00:00:00Z",
-        updated_at: "2025-01-03T12:00:00Z",
-      },
-      created_at: "2024-08-15T00:00:00Z",
-      updated_at: "2025-01-03T12:00:00Z",
-    },
-  },
-];
+  | "Menunggu"
+  | "Diterima"
+  | "Ditolak"
+  | "Wawancara"
+  | "Hired"
+  | "Dibatalkan";
 
 export default function TalentTrackingPage() {
-  const [invitations, setInvitations] = useState<Invitation[]>([]);
+  const [applications, setApplications] = useState<ApplicationData[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [updatingStatus, setUpdatingStatus] = useState<number | null>(null);
+
+  // Profile modal states - Fixed the variable names to match usage
+  const [showProfileModal, setShowProfileModal] = useState(false);
+  const [selectedTalentProfile, setSelectedTalentProfile] = useState<any>(null);
 
   // Helper function to get user avatar URL
   const getUserAvatarUrl = (
@@ -369,56 +225,49 @@ export default function TalentTrackingPage() {
     return `https://ui-avatars.com/api/?name=${encodedName}&length=2&background=6366f1&color=ffffff`;
   };
 
-  const fetchInvitations = async (): Promise<void> => {
+  const fetchApplications = async (): Promise<void> => {
     try {
-      setLoading(true);
-      setError(null);
-
-      // Simulate API call delay
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-
-      // Use dummy data instead of API call
-      setInvitations(dummyInvitations);
+      const response = await apiBissaKerja.get("/talent-pool/my-talent");
+      console.log("Data applications : ", response.data);
+      if (response.data.status && response.data.data) {
+        setApplications(response.data.data);
+      } else {
+        setApplications([]);
+      }
     } catch (err) {
-      console.error("Error fetching invitations:", err);
+      console.error("Error fetching applications:", err);
       setError("Terjadi kesalahan saat mengambil data. Silakan coba lagi.");
     } finally {
       setLoading(false);
     }
   };
 
-  // Update invitation status
-  const updateInvitationStatus = async (
-    invitationId: number,
-    newStatus: Invitation["status"]
+  // Update application status
+  const updateApplicationStatus = async (
+    applicationId: number,
+    newStatus: ApplicationData["status"]
   ): Promise<void> => {
     try {
-      setUpdatingStatus(invitationId);
+      setUpdatingStatus(applicationId);
 
-      // Simulate API call delay
-      await new Promise((resolve) => setTimeout(resolve, 800));
+      // panggil endpoint Laravel
+      const res = await apiBissaKerja.put(
+        `/talent-pool/update-status/${applicationId}`,
+        { status: newStatus }
+      );
 
-      // Update local state
-      setInvitations((prev) =>
-        prev.map((invitation) =>
-          invitation.id === invitationId
+      if (!res?.data?.status) throw new Error("Gagal mengupdate status");
+
+      // sukses → update state lokal
+      setApplications((prev) =>
+        prev.map((app) =>
+          app.id === applicationId
             ? {
-                ...invitation,
+                ...app,
                 status: newStatus,
-                interview_scheduled_at:
-                  newStatus === "wawancara"
-                    ? new Date().toISOString()
-                    : invitation.interview_scheduled_at,
-                hired_at:
-                  newStatus === "hired"
-                    ? new Date().toISOString()
-                    : invitation.hired_at,
-                cancelled_at:
-                  newStatus === "cancelled"
-                    ? new Date().toISOString()
-                    : invitation.cancelled_at,
+                updated_at: new Date().toISOString(),
               }
-            : invitation
+            : app
         )
       );
     } catch (err) {
@@ -429,9 +278,49 @@ export default function TalentTrackingPage() {
     }
   };
 
-  // Fetch invitations on component mount
+  // Profile modal functions - Added these missing functions
+  const openProfileModal = (application: ApplicationData) => {
+    // Transform application data to match the expected format for TalentProfileModal
+    const talentProfile = {
+      id: application.user_profile.user.id,
+      name: application.user_profile.user.name,
+      avatar: getUserAvatarUrl(
+        application.user_profile.user.avatar,
+        application.user_profile.user.name
+      ),
+      location: application.user_profile.lokasi
+        ? `${application.user_profile.lokasi.regency_domisili?.name}, ${application.user_profile.lokasi.province_domisili?.name}`
+        : "Lokasi tidak tersedia",
+      disabilityType:
+        application.user_profile.disabilitas?.kategori_disabilitas || "Lainnya",
+      disabilityLevel:
+        application.user_profile.disabilitas?.tingkat_disabilitas ||
+        "Tidak diketahui",
+      skills:
+        application.user_profile.resume?.keterampilan?.flatMap(
+          (k) => k.nama_keterampilan
+        ) || [],
+      email: application.user_profile.user.email,
+      nik: application.user_profile.nik,
+      tanggalLahir: application.user_profile.tanggal_lahir,
+      jenisKelamin: application.user_profile.jenis_kelamin,
+      noTelp: application.user_profile.no_telp,
+      ringkasanPribadi: application.user_profile.resume?.ringkasan_pribadi,
+      userProfileId: application.user_profile.id,
+    };
+
+    setSelectedTalentProfile(talentProfile);
+    setShowProfileModal(true);
+  };
+
+  const closeProfileModal = () => {
+    setShowProfileModal(false);
+    setSelectedTalentProfile(null);
+  };
+
+  // Fetch applications on component mount
   useEffect(() => {
-    fetchInvitations();
+    fetchApplications();
   }, []);
 
   // Helper functions
@@ -455,9 +344,9 @@ export default function TalentTrackingPage() {
     });
   };
 
-  // Status configuration
+  // Status configuration - Updated to match API response
   const statusConfig = {
-    menunggu: {
+    Menunggu: {
       label: "Menunggu Respon",
       color:
         "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300",
@@ -465,7 +354,7 @@ export default function TalentTrackingPage() {
       bgColor: "bg-yellow-50 dark:bg-yellow-900/10",
       borderColor: "border-yellow-200 dark:border-yellow-800",
     },
-    diterima: {
+    Diterima: {
       label: "Diterima",
       color:
         "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300",
@@ -473,21 +362,21 @@ export default function TalentTrackingPage() {
       bgColor: "bg-green-50 dark:bg-green-900/10",
       borderColor: "border-green-200 dark:border-green-800",
     },
-    ditolak: {
+    Ditolak: {
       label: "Ditolak",
       color: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300",
       icon: XCircle,
       bgColor: "bg-red-50 dark:bg-red-900/10",
       borderColor: "border-red-200 dark:border-red-800",
     },
-    wawancara: {
+    Wawancara: {
       label: "Wawancara",
       color: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300",
       icon: MessageSquare,
       bgColor: "bg-blue-50 dark:bg-blue-900/10",
       borderColor: "border-blue-200 dark:border-blue-800",
     },
-    hired: {
+    Dipekerjakan: {
       label: "Dipekerjakan",
       color:
         "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300",
@@ -495,7 +384,7 @@ export default function TalentTrackingPage() {
       bgColor: "bg-purple-50 dark:bg-purple-900/10",
       borderColor: "border-purple-200 dark:border-purple-800",
     },
-    cancelled: {
+    Dibatalkan: {
       label: "Dibatalkan",
       color: "bg-gray-100 text-gray-800 dark:bg-gray-700/30 dark:text-gray-300",
       icon: XCircle,
@@ -504,97 +393,124 @@ export default function TalentTrackingPage() {
     },
   };
 
-  // Count invitations by status
+  // Count applications by status
   const statusCounts = useMemo(() => {
     const counts = {
-      all: invitations.length,
-      menunggu: 0,
-      diterima: 0,
-      ditolak: 0,
-      wawancara: 0,
-      hired: 0,
-      cancelled: 0,
+      all: applications.length,
+      Menunggu: 0,
+      Diterima: 0,
+      Ditolak: 0,
+      Wawancara: 0,
+      Dipekerjakan: 0,
+      Dibatalkan: 0,
     };
 
-    invitations.forEach((invitation) => {
-      counts[invitation.status]++;
+    applications.forEach((application) => {
+      counts[application.status]++;
     });
 
     return counts;
-  }, [invitations]);
+  }, [applications]);
 
-  // Filter invitations
-  const filteredInvitations = useMemo(() => {
-    let filtered = invitations;
+  // Filter applications
+  const filteredApplications = useMemo(() => {
+    let filtered = applications;
 
     // Filter by status
     if (statusFilter !== "all") {
       filtered = filtered.filter(
-        (invitation) => invitation.status === statusFilter
+        (application) => application.status === statusFilter
       );
     }
 
     // Filter by search term
     if (searchTerm) {
-      filtered = filtered.filter(
-        (invitation) =>
-          invitation.talent_profile.user.name
+      filtered = filtered.filter((application) => {
+        const skills =
+          application.user_profile.resume?.keterampilan?.flatMap(
+            (k) => k.nama_keterampilan
+          ) || [];
+        const location =
+          `${application.user_profile.lokasi?.regency_domisili?.name}, ${application.user_profile.lokasi?.province_domisili?.name}` ||
+          "";
+
+        return (
+          // Search by NIK or user details
+          application.user_profile.nik
+            ?.toLowerCase()
+            .includes(searchTerm.toLowerCase()) ||
+          application.post_lowongan.job_title
             .toLowerCase()
             .includes(searchTerm.toLowerCase()) ||
-          invitation.position_title
-            .toLowerCase()
-            .includes(searchTerm.toLowerCase()) ||
-          invitation.talent_profile.skills.some((skill) =>
+          skills.some((skill) =>
             skill.toLowerCase().includes(searchTerm.toLowerCase())
           ) ||
-          invitation.talent_profile.user.location
-            .toLowerCase()
+          location.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          application.user_profile.disabilitas?.kategori_disabilitas
+            ?.toLowerCase()
             .includes(searchTerm.toLowerCase())
-      );
+        );
+      });
     }
 
-    // Sort by sent date (newest first)
+    // Sort by created date (newest first)
     return filtered.sort(
-      (a, b) => new Date(b.sent_at).getTime() - new Date(a.sent_at).getTime()
+      (a, b) =>
+        new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
     );
-  }, [invitations, statusFilter, searchTerm]);
+  }, [applications, statusFilter, searchTerm]);
 
-  // Invitation Card Component
-  interface InvitationCardProps {
-    invitation: Invitation;
+  // Application Card Component
+  interface ApplicationCardProps {
+    application: ApplicationData;
   }
 
-  const InvitationCard: React.FC<InvitationCardProps> = ({ invitation }) => {
-    const { talent_profile: talent } = invitation;
-    const config = statusConfig[invitation.status];
+  const ApplicationCard: React.FC<ApplicationCardProps> = ({ application }) => {
+    const { user_profile, post_lowongan } = application;
+    const config = statusConfig[application.status];
     const StatusIcon = config.icon;
 
-    const getAvailabilityColor = (availability: string): string => {
-      switch (availability) {
-        case "available":
-          return "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300";
-        case "busy":
-          return "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300";
-        case "not_available":
-          return "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300";
-        default:
-          return "bg-gray-100 text-gray-800 dark:bg-gray-700/30 dark:text-gray-300";
+    // Extract skills from resume
+    const skills =
+      user_profile.resume?.keterampilan?.flatMap((k) => k.nama_keterampilan) ||
+      [];
+
+    // Format location
+    const location = user_profile.lokasi
+      ? `${user_profile.lokasi.regency_domisili?.name}, ${user_profile.lokasi.province_domisili?.name}`
+      : "Lokasi tidak tersedia";
+
+    // Calculate age from birth date
+    const calculateAge = (birthDate: string): number => {
+      const today = new Date();
+      const birth = new Date(birthDate);
+      let age = today.getFullYear() - birth.getFullYear();
+      const monthDiff = today.getMonth() - birth.getMonth();
+
+      if (
+        monthDiff < 0 ||
+        (monthDiff === 0 && today.getDate() < birth.getDate())
+      ) {
+        age--;
       }
+
+      return age;
     };
 
-    const getAvailabilityLabel = (availability: string): string => {
-      switch (availability) {
-        case "available":
-          return "Tersedia";
-        case "not_available":
-          return "Tidak Tersedia";
-        default:
-          return "Tidak Diketahui";
-      }
+    const age = calculateAge(user_profile.tanggal_lahir);
+
+    // Format salary range
+    const formatSalary = (min: number, max: number): string => {
+      return `Rp ${min.toLocaleString("id-ID")} - Rp ${max.toLocaleString(
+        "id-ID"
+      )}`;
     };
 
-    const canUpdateToInterview = invitation.status === "diterima";
-    const canUpdateToHired = invitation.status === "wawancara";
+    const canUpdateToInterview = application.status === "Diterima";
+    const canUpdateToHired = application.status === "Wawancara";
+    const canCancel = ["Menunggu", "Diterima", "Wawancara"].includes(
+      application.status
+    );
 
     return (
       <div
@@ -612,7 +528,7 @@ export default function TalentTrackingPage() {
               </span>
             </div>
             <span className="text-xs text-gray-600 dark:text-gray-400">
-              ID: #{invitation.id}
+              ID: #{application.id}
             </span>
           </div>
         </div>
@@ -622,17 +538,22 @@ export default function TalentTrackingPage() {
           <div className="flex items-start space-x-4 mb-4">
             <div className="relative flex-shrink-0">
               <img
-                src={getUserAvatarUrl(talent.user.avatar, talent.user.name)}
-                alt={`Avatar ${talent.user.name}`}
+                src={getUserAvatarUrl(
+                  user_profile.user.avatar,
+                  user_profile.user.name
+                )}
+                alt={`Avatar ${user_profile.user.name}`}
                 className="w-14 h-14 rounded-full object-cover border-2 border-gray-200 dark:border-gray-600"
                 onError={(e) => {
                   const target = e.target as HTMLImageElement;
-                  const encodedName = encodeURIComponent(talent.user.name);
-                  target.src = `https://ui-avatars.com/api/?name=${encodedName}&length=2&background=6366f1&color=ffffff`;
+                  const encodedName = encodeURIComponent(
+                    user_profile.user.name
+                  );
+                  target.src = `https://ui-avatars.com/api/?name=${encodedName}&length=2`;
                 }}
               />
               {/* Disability indicator */}
-              {talent.disabilitas && talent.disabilitas.length > 0 && (
+              {user_profile.disabilitas && (
                 <div
                   className="absolute -bottom-1 -right-1 bg-blue-500 rounded-full p-1.5"
                   title="Penyandang disabilitas"
@@ -643,21 +564,19 @@ export default function TalentTrackingPage() {
             </div>
             <div className="flex-1 min-w-0">
               <h3 className="text-xl font-bold text-gray-900 dark:text-white truncate">
-                {talent.user.name}
+                {user_profile.user.name}
               </h3>
               <p className="text-sm text-gray-600 dark:text-gray-400 truncate mb-2">
-                Posisi: {invitation.position_title}
+                Posisi: {post_lowongan.job_title}
               </p>
               <div className="flex items-center space-x-3">
-                <span
-                  className={`px-2 py-1 rounded-full text-xs font-medium ${getAvailabilityColor(
-                    talent.availability
-                  )}`}
-                >
-                  {getAvailabilityLabel(talent.availability)}
+                <span className="px-2 py-1 rounded-full text-xs font-medium bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300">
+                  {age} tahun
                 </span>
                 <span className="text-xs text-gray-500 bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded-full">
-                  {talent.experience_years} tahun pengalaman
+                  {user_profile.jenis_kelamin === "L"
+                    ? "Laki-laki"
+                    : "Perempuan"}
                 </span>
               </div>
             </div>
@@ -667,48 +586,41 @@ export default function TalentTrackingPage() {
           <div className="grid grid-cols-1 gap-2 mb-4 text-sm">
             <div className="flex items-center text-gray-600 dark:text-gray-400">
               <MapPin className="w-4 h-4 mr-3 flex-shrink-0 text-gray-400" />
-              <span className="truncate">{talent.user.location}</span>
+              <span className="truncate">{location}</span>
             </div>
-            <div className="flex items-center text-gray-600 dark:text-gray-400">
-              <Mail className="w-4 h-4 mr-3 flex-shrink-0 text-gray-400" />
-              <span className="truncate">{talent.user.email}</span>
-            </div>
-            {talent.user.phone && (
+            {user_profile.no_telp && (
               <div className="flex items-center text-gray-600 dark:text-gray-400">
                 <Phone className="w-4 h-4 mr-3 flex-shrink-0 text-gray-400" />
-                <span className="truncate">{talent.user.phone}</span>
+                <span className="truncate">{user_profile.no_telp}</span>
               </div>
             )}
-            {invitation.salary_offer && (
-              <div className="flex items-center text-gray-600 dark:text-gray-400">
-                <DollarSign className="w-4 h-4 mr-3 flex-shrink-0 text-gray-400" />
-                <span className="truncate">
-                  Penawaran: {invitation.salary_offer}
-                </span>
-              </div>
-            )}
+            <div className="flex items-center text-gray-600 dark:text-gray-400">
+              <DollarSign className="w-4 h-4 mr-3 flex-shrink-0 text-gray-400" />
+              <span className="truncate">
+                Penawaran:{" "}
+                {formatSalary(application.salary_min, application.salary_max)}
+              </span>
+            </div>
           </div>
 
           {/* Skills */}
-          {talent.skills && talent.skills.length > 0 && (
+          {skills && skills.length > 0 && (
             <div className="mb-4">
               <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                 Keahlian:
               </h4>
               <div className="flex flex-wrap gap-2">
-                {talent.skills
-                  .slice(0, 4)
-                  .map((skill: string, index: number) => (
-                    <span
-                      key={index}
-                      className="px-3 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 text-xs font-medium rounded-full"
-                    >
-                      {skill}
-                    </span>
-                  ))}
-                {talent.skills.length > 4 && (
+                {skills.slice(0, 4).map((skill: string, index: number) => (
+                  <span
+                    key={index}
+                    className="px-3 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 text-xs font-medium rounded-full"
+                  >
+                    {skill}
+                  </span>
+                ))}
+                {skills.length > 4 && (
                   <span className="px-3 py-1 bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 text-xs font-medium rounded-full">
-                    +{talent.skills.length - 4} lagi
+                    +{skills.length - 4} lagi
                   </span>
                 )}
               </div>
@@ -716,7 +628,7 @@ export default function TalentTrackingPage() {
           )}
 
           {/* Disability Information */}
-          {talent.disabilitas && talent.disabilitas.length > 0 && (
+          {user_profile.disabilitas && (
             <div className="mb-4">
               <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
                 <div className="flex items-center mb-2">
@@ -726,21 +638,10 @@ export default function TalentTrackingPage() {
                   </span>
                 </div>
                 <div className="space-y-1">
-                  {talent.disabilitas.map((disability: DisabilitasProfile) => (
-                    <div
-                      key={disability.id}
-                      className="text-xs text-blue-700 dark:text-blue-300"
-                    >
-                      {disability.kategori_disabilitas} -{" "}
-                      {disability.tingkat_disabilitas}
-                      {disability.deskripsi && (
-                        <span className="text-blue-600 dark:text-blue-400">
-                          {" "}
-                          ({disability.deskripsi})
-                        </span>
-                      )}
-                    </div>
-                  ))}
+                  <div className="text-xs text-blue-700 dark:text-blue-300">
+                    {user_profile.disabilitas.kategori_disabilitas} -{" "}
+                    {user_profile.disabilitas.tingkat_disabilitas}
+                  </div>
                 </div>
               </div>
             </div>
@@ -749,82 +650,44 @@ export default function TalentTrackingPage() {
           {/* Timeline */}
           <div className="mb-4 p-4 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
             <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
-              Timeline Undangan:
+              Timeline Lamaran:
             </h4>
             <div className="space-y-3">
               <div className="flex items-start space-x-3">
                 <div className="w-2 h-2 bg-blue-500 rounded-full mt-2 flex-shrink-0"></div>
                 <div className="flex-1">
                   <p className="text-sm text-gray-600 dark:text-gray-400">
-                    <span className="font-medium">Dikirim</span>
+                    <span className="font-medium">Dibuat</span>
                   </p>
                   <p className="text-xs text-gray-500">
-                    {formatDateTime(invitation.sent_at)}
+                    {formatDateTime(application.created_at)}
                   </p>
                 </div>
               </div>
 
-              {invitation.responded_at && (
+              {application.updated_at !== application.created_at && (
                 <div className="flex items-start space-x-3">
                   <div
                     className={`w-2 h-2 rounded-full mt-2 flex-shrink-0 ${
-                      invitation.status === "diterima"
+                      application.status === "Diterima"
                         ? "bg-green-500"
-                        : "bg-red-500"
+                        : application.status === "Ditolak"
+                        ? "bg-red-500"
+                        : application.status === "Wawancara"
+                        ? "bg-purple-500"
+                        : application.status === "Dipekerjakan"
+                        ? "bg-green-600"
+                        : "bg-gray-500"
                     }`}
                   ></div>
                   <div className="flex-1">
                     <p className="text-sm text-gray-600 dark:text-gray-400">
                       <span className="font-medium">
-                        {invitation.status === "diterima"
-                          ? "Diterima"
-                          : "Ditolak"}
+                        Status: {application.status}
                       </span>
                     </p>
                     <p className="text-xs text-gray-500">
-                      {formatDateTime(invitation.responded_at)}
-                    </p>
-                  </div>
-                </div>
-              )}
-
-              {invitation.interview_scheduled_at && (
-                <div className="flex items-start space-x-3">
-                  <div className="w-2 h-2 bg-purple-500 rounded-full mt-2 flex-shrink-0"></div>
-                  <div className="flex-1">
-                    <p className="text-sm text-gray-600 dark:text-gray-400">
-                      <span className="font-medium">Wawancara Dijadwalkan</span>
-                    </p>
-                    <p className="text-xs text-gray-500">
-                      {formatDateTime(invitation.interview_scheduled_at)}
-                    </p>
-                  </div>
-                </div>
-              )}
-
-              {invitation.hired_at && (
-                <div className="flex items-start space-x-3">
-                  <div className="w-2 h-2 bg-green-600 rounded-full mt-2 flex-shrink-0"></div>
-                  <div className="flex-1">
-                    <p className="text-sm text-gray-600 dark:text-gray-400">
-                      <span className="font-medium">Dipekerjakan</span>
-                    </p>
-                    <p className="text-xs text-gray-500">
-                      {formatDateTime(invitation.hired_at)}
-                    </p>
-                  </div>
-                </div>
-              )}
-
-              {invitation.cancelled_at && (
-                <div className="flex items-start space-x-3">
-                  <div className="w-2 h-2 bg-gray-500 rounded-full mt-2 flex-shrink-0"></div>
-                  <div className="flex-1">
-                    <p className="text-sm text-gray-600 dark:text-gray-400">
-                      <span className="font-medium">Dibatalkan</span>
-                    </p>
-                    <p className="text-xs text-gray-500">
-                      {formatDateTime(invitation.cancelled_at)}
+                      {formatDateTime(application.updated_at)}
                     </p>
                   </div>
                 </div>
@@ -833,7 +696,7 @@ export default function TalentTrackingPage() {
           </div>
 
           {/* Status-specific notifications */}
-          {invitation.status === "wawancara" && (
+          {application.status === "Wawancara" && (
             <div className="mb-4 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
               <div className="flex items-start space-x-2">
                 <MessageSquare className="w-4 h-4 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" />
@@ -850,7 +713,7 @@ export default function TalentTrackingPage() {
             </div>
           )}
 
-          {invitation.status === "hired" && (
+          {application.status === "Dipekerjakan" && (
             <div className="mb-4 p-4 bg-gradient-to-r from-purple-50 to-indigo-50 dark:from-purple-900/20 dark:to-indigo-900/20 border border-purple-200 dark:border-purple-800 rounded-lg">
               <div className="flex items-start space-x-3">
                 <div className="flex-shrink-0">
@@ -863,8 +726,8 @@ export default function TalentTrackingPage() {
                     Kandidat Berhasil Dipekerjakan!
                   </p>
                   <p className="text-xs text-purple-700 dark:text-purple-400">
-                    {talent.user.name} telah resmi bergabung sebagai{" "}
-                    {invitation.position_title}.
+                    Kandidat telah resmi bergabung sebagai{" "}
+                    {post_lowongan.job_title}.
                   </p>
                 </div>
               </div>
@@ -874,63 +737,48 @@ export default function TalentTrackingPage() {
 
         {/* Actions */}
         <div className="flex flex-col sm:flex-row gap-2 pt-4 border-t border-gray-200 dark:border-gray-700">
-          <Link
-            href={`/talent-pool/${talent.id}`}
+          <button
+            onClick={() => openProfileModal(application)}
             className="flex-1 text-center px-4 py-2 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-lg text-sm font-medium transition-colors flex items-center justify-center"
           >
             <Eye className="w-4 h-4 mr-2" />
             Lihat Profile
-          </Link>
+          </button>
 
-          {/* Status Update Buttons */}
+          {/* Status Update Buttons - No event handlers for now */}
           {canUpdateToInterview && (
             <button
-              onClick={() => updateInvitationStatus(invitation.id, "wawancara")}
-              disabled={updatingStatus === invitation.id}
               className="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white rounded-lg text-sm font-medium transition-colors flex items-center justify-center"
+              onClick={() =>
+                updateApplicationStatus(application.id, "Wawancara")
+              }
             >
-              {updatingStatus === invitation.id ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <>
-                  <MessageSquare className="w-4 h-4 mr-2" />
-                  Wawancara
-                </>
-              )}
+              <MessageSquare className="w-4 h-4 mr-2" />
+              Wawancara
             </button>
           )}
 
           {canUpdateToHired && (
             <button
-              onClick={() => updateInvitationStatus(invitation.id, "hired")}
-              disabled={updatingStatus === invitation.id}
               className="flex-1 px-4 py-2 bg-purple-600 hover:bg-purple-700 disabled:bg-purple-400 text-white rounded-lg text-sm font-medium transition-colors flex items-center justify-center"
+              onClick={() =>
+                updateApplicationStatus(application.id, "Dipekerjakan")
+              }
             >
-              {updatingStatus === invitation.id ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <>
-                  <UserCheck className="w-4 h-4 mr-2" />
-                  Pekerjakan
-                </>
-              )}
+              <UserCheck className="w-4 h-4 mr-2" />
+              Pekerjakan
             </button>
           )}
 
-          {invitation.status === "menunggu" && (
+          {application.status === "Menunggu" && (
             <button
-              onClick={() => updateInvitationStatus(invitation.id, "cancelled")}
-              disabled={updatingStatus === invitation.id}
               className="px-4 py-2 bg-red-600 hover:bg-red-700 disabled:bg-red-400 text-white rounded-lg text-sm font-medium transition-colors flex items-center justify-center"
+              onClick={() =>
+                updateApplicationStatus(application.id, "Dibatalkan")
+              }
             >
-              {updatingStatus === invitation.id ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <>
-                  <XCircle className="w-4 h-4 mr-2" />
-                  Batalkan
-                </>
-              )}
+              <XCircle className="w-4 h-4 mr-2" />
+              Batalkan
             </button>
           )}
         </div>
@@ -947,7 +795,7 @@ export default function TalentTrackingPage() {
           <div className="text-center">
             <Loader2 className="w-8 h-8 animate-spin mx-auto mb-4 text-blue-600" />
             <p className="text-gray-600 dark:text-gray-400">
-              Memuat data undangan...
+              Memuat data lamaran...
             </p>
           </div>
         </div>
@@ -969,7 +817,7 @@ export default function TalentTrackingPage() {
           </h3>
           <p className="text-gray-600 dark:text-gray-400 mb-4">{error}</p>
           <button
-            onClick={fetchInvitations}
+            onClick={fetchApplications}
             className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium flex items-center mx-auto"
           >
             <RefreshCw className="w-4 h-4 mr-2" />
@@ -992,12 +840,12 @@ export default function TalentTrackingPage() {
                 Tracking Talent Pool
               </h1>
               <p className="text-gray-600 dark:text-gray-300 mt-1">
-                Kelola dan pantau undangan kerja untuk talenta disabilitas
+                Kelola dan pantau lamaran kerja untuk talenta disabilitas
               </p>
             </div>
             <div className="flex items-center space-x-2 text-sm text-gray-500 dark:text-gray-300">
               <User className="w-4 h-4" />
-              <span>Total: {invitations.length} undangan</span>
+              <span>Total: {applications.length} lamaran</span>
             </div>
           </div>
         </div>
@@ -1018,7 +866,7 @@ export default function TalentTrackingPage() {
               </div>
               <input
                 type="text"
-                placeholder="Cari talent atau posisi..."
+                placeholder="Cari berdasarkan NIK, posisi, skills..."
                 value={searchTerm}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                   setSearchTerm(e.target.value)
@@ -1068,10 +916,13 @@ export default function TalentTrackingPage() {
 
         {/* Main Content */}
         <div className="lg:col-span-3">
-          {filteredInvitations.length > 0 ? (
+          {filteredApplications.length > 0 ? (
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-              {filteredInvitations.map((invitation) => (
-                <InvitationCard key={invitation.id} invitation={invitation} />
+              {filteredApplications.map((application) => (
+                <ApplicationCard
+                  key={application.id}
+                  application={application}
+                />
               ))}
             </div>
           ) : (
@@ -1081,14 +932,14 @@ export default function TalentTrackingPage() {
               </div>
               <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
                 {statusFilter === "all"
-                  ? "Belum ada undangan"
-                  : `Belum ada undangan dengan status ${statusConfig[
+                  ? "Belum ada lamaran"
+                  : `Belum ada lamaran dengan status ${statusConfig[
                       statusFilter as keyof typeof statusConfig
                     ]?.label.toLowerCase()}`}
               </h3>
               <p className="text-gray-600 dark:text-gray-400 mb-4">
                 {statusFilter === "all"
-                  ? "Mulai kirim undangan ke talent pool untuk melihat tracking di sini"
+                  ? "Lamaran kerja akan muncul di sini setelah ada yang melamar"
                   : "Coba ubah filter atau cari dengan kata kunci lain"}
               </p>
               {statusFilter === "all" ? (
@@ -1103,12 +954,19 @@ export default function TalentTrackingPage() {
                   onClick={() => setStatusFilter("all")}
                   className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
                 >
-                  Lihat Semua Undangan
+                  Lihat Semua Lamaran
                 </button>
               )}
             </div>
           )}
         </div>
+
+        {/* Profile Modal */}
+        <TalentProfileModal
+          isOpen={showProfileModal}
+          onClose={closeProfileModal}
+          talent={selectedTalentProfile}
+        />
       </div>
     </div>
   );
